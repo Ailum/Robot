@@ -1,6 +1,15 @@
 from openai import OpenAI
 from common import get_llm_response
+from pathlib import Path
+import os
 import streamlit as st
+
+
+ENV_FILE = Path(__file__).with_name(".env")
+API_KEY_ENV_NAMES = {
+    "ChatTongyi": "DASHSCOPE_API_KEY",
+    "DeepSeek": "DEEPSEEK_API_KEY",
+}
 
 
 st.set_page_config(
@@ -146,6 +155,49 @@ def get_answer(client, question: str, history: list, model_name: str, system_pro
             yield ''
 
 
+def load_local_env() -> dict:
+    if not ENV_FILE.exists():
+        return {}
+
+    values = {}
+    for line in ENV_FILE.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key:
+            values[key] = value
+
+    return values
+
+
+def save_local_env_value(key: str, value: str) -> None:
+    lines = []
+    found = False
+
+    if ENV_FILE.exists():
+        lines = ENV_FILE.read_text(encoding="utf-8").splitlines()
+
+    safe_value = value.replace("\\", "\\\\").replace('"', '\\"')
+    new_line = f'{key}="{safe_value}"'
+
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith(f"{key}="):
+            lines[index] = new_line
+            found = True
+            break
+
+    if not found:
+        lines.append(new_line)
+
+    ENV_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    os.environ[key] = value
+
+
 def format_api_error(api_vendor: str, error: Exception) -> str:
     error_text = str(error)
 
@@ -200,7 +252,24 @@ with st.sidebar:
 
     model_name = st.selectbox("选择模型", model_options)
 
-    api_key = st.text_input("输入 API Key", type="password")
+    local_env = load_local_env()
+    api_key_env_name = API_KEY_ENV_NAMES[api_vendor]
+    saved_api_key = os.getenv(api_key_env_name) or local_env.get(api_key_env_name, "")
+    api_key = st.text_input(
+        f"输入 API Key（{api_key_env_name}）",
+        value=saved_api_key,
+        type="password"
+    )
+
+    if saved_api_key:
+        st.caption("已从本地配置自动读取 API Key。")
+
+    if st.button("💾 保存当前 API Key"):
+        if api_key:
+            save_local_env_value(api_key_env_name, api_key)
+            st.success("已保存到本地 .env，下次启动会自动读取。")
+        else:
+            st.warning("请先输入 API Key，再保存。")
 
     temperature = st.slider(
         "回答创造性",

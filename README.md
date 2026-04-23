@@ -18,6 +18,7 @@
 ai_chat_project/
 ├── app.py                # 主程序入口
 ├── common.py             # 封装大模型调用逻辑
+├── .env.example          # API Key 配置示例
 ├── requirements.txt      # 依赖文件
 ├── README.md             # 项目说明
 └── run.bat               # Windows 一键启动脚本
@@ -45,9 +46,22 @@ run.bat
 
 1. 启动后浏览器会自动打开页面。
 2. 左侧选择模型服务商。
-3. 输入你自己的 API Key。
+3. 输入你自己的 API Key，也可以点击“保存当前 API Key”写入本地 `.env`。
 4. 选择模型和角色风格。
 5. 在底部输入框中开始聊天。
+
+## API Key 本地保存
+
+首次输入 API Key 后，点击侧边栏的“保存当前 API Key”，程序会把 Key 保存到本地 `.env` 文件，下次启动会自动读取。
+
+你也可以复制 `.env.example` 为 `.env`，然后手动填写：
+
+```env
+DASHSCOPE_API_KEY="你的阿里云百炼 DashScope API Key"
+DEEPSEEK_API_KEY="你的 DeepSeek API Key"
+```
+
+`.env` 已被 `.gitignore` 排除，不会上传到 GitHub。
 
 ## 注意事项
 
