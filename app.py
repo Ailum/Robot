@@ -401,6 +401,6 @@ if user_input:
 st.markdown('</div>', unsafe_allow_html=True)
 
 st.markdown(
-    '<div class="footer-note">Made with Streamlit · 高级美化聊天网站示例</div>',
+    '<div class="footer-note">TruyeAKLos</div>',
     unsafe_allow_html=True
 )
