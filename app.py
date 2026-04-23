@@ -84,11 +84,12 @@ def local_css():
     }
 
     section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+        background: linear-gradient(180deg, #e0f2fe 0%, #eef2ff 52%, #f8fafc 100%);
+        border-right: 1px solid #cbd5e1;
     }
 
     section[data-testid="stSidebar"] * {
-        color: white !important;
+        color: #0f172a !important;
     }
 
     section[data-testid="stSidebar"] div[data-baseweb="select"] *,
@@ -104,6 +105,7 @@ def local_css():
     section[data-testid="stSidebar"] textarea {
         background-color: #ffffff !important;
         border-color: #cbd5e1 !important;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
     }
 
     section[data-testid="stSidebar"] div[data-baseweb="select"] svg {
